@@ -2417,8 +2417,8 @@ func (s *service) handleRetentionSettings(w http.ResponseWriter, r *http.Request
 			writeError(w, http.StatusBadRequest, errors.New("invalid json body"))
 			return
 		}
-		if payload.Days < 1 || payload.Days > 365 {
-			writeError(w, http.StatusBadRequest, errors.New("days must be between 1 and 365"))
+		if payload.Days < 1 || int64(payload.Days) > (1<<63-1)/(4*86400000) {
+			writeError(w, http.StatusBadRequest, errors.New("days must be positive and fit the summary timestamp range"))
 			return
 		}
 		if err := s.updateRetentionDays(payload.Days); err != nil {

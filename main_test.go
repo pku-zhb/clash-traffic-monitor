@@ -5087,3 +5087,14 @@ func TestHealthRequiresFreshSuccessfulCollection(t *testing.T) {
 		})
 	}
 }
+
+func TestLongRetention(t *testing.T) {
+	s := newTestService(t)
+	for _, days := range []int{366, 0} {
+		w := httptest.NewRecorder()
+		s.handleRetentionSettings(w, httptest.NewRequest(http.MethodPut, "/api/settings/retention", strings.NewReader(fmt.Sprintf(`{"days":%d}`, days))))
+		if days == 366 && w.Code != 200 || days == 0 && w.Code != 400 || s.currentRetentionDays() != 366 {
+			t.Fatal(days, w.Code)
+		}
+	}
+}

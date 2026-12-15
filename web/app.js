@@ -317,7 +317,7 @@ function syncModeUI() {
 }
 
 function syncRangeOptions() {
-  state.summaryRangeDays = Math.max(1, Math.min(1460, Math.round(state.retentionDays * 4)))
+  state.summaryRangeDays = Math.max(1, Math.round(state.retentionDays * 4))
   let summaryOption = elements.range.querySelector("option[data-summary-range]")
   if (!summaryOption) {
     summaryOption = document.createElement("option")
@@ -802,7 +802,13 @@ async function saveSettings(event) {
   }
   const groupingPayload = { enabled: elements.domainGroupingEnabled.checked }
   const directFilterPayload = { enabled: elements.filterDirectTraffic.checked }
-  const retentionDays = Math.max(1, Math.min(365, Number(elements.retentionDays.value) || 30))
+  const retentionDays = Number(elements.retentionDays.value)
+  if (!Number.isSafeInteger(retentionDays) || retentionDays < 1) {
+    setStatus("保留天数请填正整数")
+    return
+  }
+  if (retentionDays < state.retentionDays && !window.confirm("缩短保留期会清理更早的记录，确认继续？")) return
+  if (retentionDays > 365 && retentionDays > state.retentionDays && !window.confirm("延长保留期会增加磁盘占用，确认继续？")) return
   const retentionPayload = { days: retentionDays }
 
   elements.settingsSaveBtn.disabled = true
